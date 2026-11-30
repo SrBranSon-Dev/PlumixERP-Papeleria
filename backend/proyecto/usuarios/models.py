@@ -2,7 +2,7 @@ from django.contrib.auth.models import AbstractUser
 from django.db import models
 
 class UsuarioPersonalizado(AbstractUser):
-    email = models.EmailField(blank=True, null=True, unique=True)
+    email = models.EmailField(blank=True, null=True, verbose_name='email address')
 
     # Campo adicional útil para el contacto del personal de la papelería
     telefono = models.CharField(max_length=20, blank=True, null=True)

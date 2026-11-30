@@ -6,6 +6,14 @@ import "./facturacion.css";
 
 
 const listaDesdeRespuesta = (data) => data?.results || data || [];
+const etiquetasCarga = [
+	"ventas",
+	"detalles de venta",
+	"clientes",
+	"productos",
+	"resoluciones de facturación",
+	"facturas",
+];
 
 const estadoInicial = {
 	venta: "",
@@ -33,30 +41,41 @@ function Facturacion() {
 		setCargando(true);
 		setError("");
 
-		try {
-			const respuestas = await Promise.all([
-				api.get("ventas/ventas/"),
-				api.get("ventas/detalles-venta/"),
-				api.get("clientes/"),
-				api.get("productos/api/productos/"),
-				api.get("facturacion/resoluciones/"),
-				api.get("facturacion/facturas/"),
-			]);
+		const resultados = await Promise.allSettled([
+			api.get("ventas/ventas/"),
+			api.get("ventas/detalles-venta/"),
+			api.get("clientes/"),
+			api.get("productos/api/productos/"),
+			api.get("facturacion/resoluciones/"),
+			api.get("facturacion/facturas/"),
+		]);
+		const actualizadores = [
+			setVentas,
+			setDetallesVenta,
+			setClientes,
+			setProductos,
+			setResoluciones,
+			setFacturas,
+		];
+		const erroresCarga = [];
 
-			setVentas(listaDesdeRespuesta(respuestas[0].data));
-			setDetallesVenta(listaDesdeRespuesta(respuestas[1].data));
-			setClientes(listaDesdeRespuesta(respuestas[2].data));
-			setProductos(listaDesdeRespuesta(respuestas[3].data));
-			setResoluciones(
-				listaDesdeRespuesta(respuestas[4].data).filter((item) => item.activa),
+		resultados.forEach((resultado, indice) => {
+			if (resultado.status === "rejected") {
+				console.error(`Error cargando ${etiquetasCarga[indice]}:`, resultado.reason);
+				erroresCarga.push(etiquetasCarga[indice]);
+				return;
+			}
+
+			const datos = listaDesdeRespuesta(resultado.value.data);
+			actualizadores[indice](
+				indice === 4 ? datos.filter((item) => item.activa) : datos,
 			);
-			setFacturas(listaDesdeRespuesta(respuestas[5].data));
-		} catch (requestError) {
-			console.error("Error cargando facturación:", requestError);
-			setError("No fue posible cargar la información de facturación.");
-		} finally {
-			setCargando(false);
+		});
+
+		if (erroresCarga.length > 0) {
+			setError(`No se pudieron cargar ${erroresCarga.join(", ")}.`);
 		}
+		setCargando(false);
 	}, []);
 
 	useEffect(() => {
@@ -228,7 +247,13 @@ function Facturacion() {
 
 					<label htmlFor="factura-venta">Venta a facturar</label>
 					<select id="factura-venta" value={formulario.venta} onChange={cambiarVenta}>
-						<option value="">Selecciona una venta</option>
+						<option value="">
+							{cargando
+								? "Cargando ventas..."
+								: ventas.length === 0
+									? "No hay ventas registradas"
+									: "Selecciona una venta"}
+						</option>
 						{ventas.map((venta) => {
 							const factura = facturaDeVenta(venta.id);
 							return (
@@ -247,7 +272,13 @@ function Facturacion() {
 								value={formulario.resolucion}
 								onChange={(event) => setFormulario((actual) => ({ ...actual, resolucion: event.target.value }))}
 							>
-								<option value="">Selecciona una resolución</option>
+								<option value="">
+									{cargando
+										? "Cargando resoluciones..."
+										: resoluciones.length === 0
+											? "No hay resoluciones activas"
+											: "Selecciona una resolución"}
+								</option>
 								{resoluciones.map((resolucion) => (
 									<option key={resolucion.id} value={resolucion.id}>
 										{resolucion.prefijo} · Disponible desde {resolucion.numero_actual}
@@ -296,7 +327,11 @@ function Facturacion() {
 						<button className="factura-secondary" type="button" onClick={() => setFormulario(estadoInicial)}>
 							Limpiar
 						</button>
-						<button className="factura-primary" type="submit" disabled={guardando || cargando}>
+						<button
+							className="factura-primary"
+							type="submit"
+							disabled={guardando || cargando || resoluciones.length === 0}
+						>
 							{guardando ? "Generando..." : "Generar factura"}
 						</button>
 					</div>
