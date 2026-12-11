@@ -2,21 +2,6 @@
 
 La documentación técnica completa del proyecto está en [docs/PROJECT.md](docs/PROJECT.md). Ahí se describen la arquitectura, los módulos, las rutas frontend y backend, los flujos de compras, ventas y facturación, las convenciones CSS, la seguridad y los comandos de operación.
 
-## Despliegue público
-
-La aplicación se publica con el frontend en GitHub Pages, la API Django en Render y la base de datos MySQL en Aiven. El repositorio incluye el workflow de Pages (`.github/workflows/deploy-pages.yml`) y la definición de servicio de Render (`render.yaml`).
-
-### Antes del primer despliegue
-
-1. **Respalda Aiven y rota los secretos expuestos**: exporta una copia de la base de datos, cambia la contraseña de Aiven y usa una nueva clave Django (Render la genera automáticamente). Los valores anteriores quedaron en el historial del repositorio. No guardes los nuevos secretos en Git ni los compartas por chat. Render ejecuta las migraciones al arrancar.
-2. Crea el servicio Django desde el Blueprint de Render. Configura los valores `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` y `DB_SSL` usando los datos nuevos de Aiven. Render genera `DJANGO_SECRET_KEY` automáticamente.
-3. En los ajustes del repositorio de GitHub, habilita Pages con **GitHub Actions** como fuente.
-4. Crea la variable del repositorio `VITE_API_BASE_URL` con el valor `https://plumixerp-api.onrender.com/api/`. Al subir cambios a `develop`, el workflow compila y publica el frontend.
-5. Si la base de datos no tiene administrador, créalo desde la consola del servicio en Render con `python manage.py createsuperuser`. Si ya existe una cuenta de prueba, cámbiale la contraseña con `python manage.py changepassword <usuario>`. No uses cuentas ni contraseñas de ejemplo en producción.
-
-El enlace público del frontend será `https://srbranson-dev.github.io/PlumixERP-Papeleria/`. La pantalla de inicio de sesión es pública; el acceso a la aplicación requiere una cuenta autorizada.
-
-Para que la recuperación de contraseña envíe correos, configura también en Render las variables SMTP `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS` y `DEFAULT_FROM_EMAIL` con un remitente verificado. Sin ellas, Django deja los mensajes en el registro del servicio. El plan gratuito de Render puede suspender el backend cuando no se usa y tardar en responder al primer acceso; revisa el plan del proveedor si necesitas disponibilidad continua.
 
 ## 🚀 Guía de Trabajo Diario (Flujo Manual y Seguro)
 
