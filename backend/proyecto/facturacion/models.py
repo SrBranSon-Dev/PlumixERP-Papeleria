@@ -169,10 +169,23 @@ class FacturaElectronica(models.Model):
 			impuesto=models.Sum("impuesto"),
 			total=models.Sum("total"),
 		)
-		self.subtotal = totales["subtotal"] or Decimal("0.00")
-		self.descuento = totales["descuento"] or Decimal("0.00")
-		self.impuesto = totales["impuesto"] or Decimal("0.00")
-		self.total = totales["total"] or Decimal("0.00")
+		centavos = Decimal("0.01")
+		self.subtotal = (totales["subtotal"] or Decimal("0.00")).quantize(
+			centavos,
+			rounding=ROUND_HALF_UP,
+		)
+		self.descuento = (totales["descuento"] or Decimal("0.00")).quantize(
+			centavos,
+			rounding=ROUND_HALF_UP,
+		)
+		self.impuesto = (totales["impuesto"] or Decimal("0.00")).quantize(
+			centavos,
+			rounding=ROUND_HALF_UP,
+		)
+		self.total = (totales["total"] or Decimal("0.00")).quantize(
+			centavos,
+			rounding=ROUND_HALF_UP,
+		)
 		self.save(
 			update_fields=[
 				"subtotal",

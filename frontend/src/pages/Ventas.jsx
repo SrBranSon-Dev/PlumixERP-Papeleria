@@ -15,29 +15,7 @@ function Ventas() {
   const [productosVenta, setProductosVenta] = useState([]);
 
   const [guardando, setGuardando] = useState(false);
-  const [cargandoVentas, setCargandoVentas] = useState(false);
-
-  // CARGAR CLIENTES
-  const cargarClientes = useCallback(async () => {
-    try {
-      const respuesta = await api.get("clientes/");
-      setClientes(respuesta.data);
-    } catch (error) {
-      console.error("Error cargando clientes:", error);
-      alert("No fue posible cargar los clientes.");
-    }
-  }, []);
-
-  // CARGAR PRODUCTOS
-  const cargarProductos = useCallback(async () => {
-    try {
-      const respuesta = await api.get("productos/api/productos/");
-      setProductos(respuesta.data);
-    } catch (error) {
-      console.error("Error cargando productos:", error);
-      alert("No fue posible cargar los productos.");
-    }
-  }, []);
+  const [cargandoVentas, setCargandoVentas] = useState(true);
 
   // CARGAR VENTAS REGISTRADAS
   const cargarVentas = useCallback(async () => {
@@ -54,10 +32,48 @@ function Ventas() {
 
   // CARGAR DATOS AL INICIAR
   useEffect(() => {
-    cargarClientes();
-    cargarProductos();
-    cargarVentas();
-  }, [cargarClientes, cargarProductos, cargarVentas]);
+    let activo = true;
+
+    const cargarDatosIniciales = async () => {
+      const [respuestaClientes, respuestaProductos, respuestaVentas] =
+        await Promise.allSettled([
+          api.get("clientes/"),
+          api.get("productos/api/productos/"),
+          api.get("ventas/ventas/"),
+        ]);
+
+      if (!activo) {
+        return;
+      }
+
+      if (respuestaClientes.status === "fulfilled") {
+        setClientes(respuestaClientes.value.data);
+      } else {
+        console.error("Error cargando clientes:", respuestaClientes.reason);
+        alert("No fue posible cargar los clientes.");
+      }
+
+      if (respuestaProductos.status === "fulfilled") {
+        setProductos(respuestaProductos.value.data);
+      } else {
+        console.error("Error cargando productos:", respuestaProductos.reason);
+        alert("No fue posible cargar los productos.");
+      }
+
+      if (respuestaVentas.status === "fulfilled") {
+        setVentas(respuestaVentas.value.data);
+      } else {
+        console.error("Error cargando ventas:", respuestaVentas.reason);
+      }
+
+      setCargandoVentas(false);
+    };
+
+    void cargarDatosIniciales();
+    return () => {
+      activo = false;
+    };
+  }, []);
 
   // AGREGAR PRODUCTO CON VALIDACIÓN DE INVENTARIO
   const agregarProducto = async () => {

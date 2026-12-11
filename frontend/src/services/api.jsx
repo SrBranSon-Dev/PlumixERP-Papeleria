@@ -1,7 +1,11 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "http://127.0.0.1:8000/api/",
+  baseURL:
+    import.meta.env.VITE_API_BASE_URL ||
+    (import.meta.env.DEV
+      ? "http://127.0.0.1:8000/api/"
+      : "https://plumixerp-api.onrender.com/api/"),
   headers: {
     "Content-Type": "application/json",
   },
@@ -29,9 +33,10 @@ api.interceptors.response.use(
       localStorage.removeItem("refresh"); // Si también usas token de refresco
 
       // Redirigimos al usuario al login para evitar el mensaje flotante
-      if (window.location.pathname !== "/") {
-  window.location.href = "/";
-}
+      const loginPath = import.meta.env.BASE_URL;
+      if (window.location.pathname !== loginPath) {
+        window.location.href = loginPath;
+      }
     }
 
     return Promise.reject(error);

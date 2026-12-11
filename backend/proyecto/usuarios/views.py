@@ -384,9 +384,8 @@ class SolicitarRecuperacionPasswordView(APIView):
                 # Generar un token de recuperación
                 token = default_token_generator.make_token(usuario)
 
-                # Crear el enlace para las pruebas locales
                 enlace = (
-                    f"http://localhost:5173/restablecer/{uid}/{token}"
+                    f"{settings.FRONTEND_URL}/restablecer/{uid}/{token}"
                 )
 
                 # Enviar el correo; en modo de prueba

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import "./Reportes.css";
+import api from "../services/api";
 
 function Reportes() {
   const [reporte, setReporte] = useState(null);
@@ -8,23 +9,8 @@ function Reportes() {
   useEffect(() => {
     const obtenerReporte = async () => {
       try {
-        const token = localStorage.getItem("access");
-
-        const respuesta = await fetch(
-          "http://127.0.0.1:8000/api/reportes/ventas/",
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-
-        if (!respuesta.ok) {
-          throw new Error("No se pudo obtener el reporte");
-        }
-
-        const datos = await respuesta.json();
-        setReporte(datos);
+        const respuesta = await api.get("reportes/ventas/");
+        setReporte(respuesta.data);
       } catch (error) {
         console.error(error);
         setError("No fue posible cargar el reporte.");

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <script>
+      const base = "/PlumixERP-Papeleria";
+      const path = location.pathname.replace(base, "") || "/";
+      sessionStorage.setItem(
+        "gh-pages-redirect",
+        `${base}${path}${location.search}${location.hash}`,
+      );
+      location.replace(`${base}/`);
+    </script>
+  </head>
+  <body></body>
+</html>
